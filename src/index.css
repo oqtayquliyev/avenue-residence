@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #080808;
+  --color-charcoal: #151515;
+  --color-charcoal-light: #1E1E1E;
+  --color-champagne: #C9A15B;
+  --color-champagne-light: #E6C78B;
+  --color-champagne-dark: #9D783B;
+  --color-ivory: #F1E9DC;
+  --color-muted: #9E988E;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #080808;
+    color: #F1E9DC;
+    font-family: var(--font-sans);
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #080808;
+    color: #F1E9DC;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+  }
+}
+
+.font-display-track {
+  font-family: var(--font-display);
+  letter-spacing: 0.22em;
+}
+
+.text-gold-foil {
+  background: linear-gradient(135deg, #F1DFB6 0%, #C9A15B 48%, #9D783B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hairline-gold {
+  border-color: rgba(201, 161, 91, 0.22);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080808;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 161, 91, 0.35);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 161, 91, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

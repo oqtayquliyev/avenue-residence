@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized CMS administrator allowlist record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin", "superadmin"] },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedBy", "createdAt"]
+    },
+    "Apartment": {
+      "title": "Apartment",
+      "description": "Residential apartment listing with multilingual metadata and demonstration flag.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "enum": ["studio", "residence", "duplex", "penthouse"] },
+        "rooms": { "type": "integer" },
+        "areaSqm": { "type": "number" },
+        "floor": { "type": "integer" },
+        "totalFloors": { "type": "integer" },
+        "priceAzn": { "type": "number" },
+        "status": { "type": "string", "enum": ["available", "reserved", "sold"] },
+        "tower": { "type": "string", "maxLength": 40 },
+        "exposure": { "type": "string", "maxLength": 40 },
+        "balconySqm": { "type": "number" },
+        "ceilingHeight": { "type": "number" },
+        "titleAz": { "type": "string", "maxLength": 160 },
+        "titleEn": { "type": "string", "maxLength": 160 },
+        "titleRu": { "type": "string", "maxLength": 160 },
+        "descriptionAz": { "type": "string", "maxLength": 1200 },
+        "descriptionEn": { "type": "string", "maxLength": 1200 },
+        "descriptionRu": { "type": "string", "maxLength": 1200 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "floorPlanUrl": { "type": "string", "maxLength": 1000 },
+        "isDemo": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code", "category", "rooms", "areaSqm", "floor", "totalFloors", "priceAzn",
+        "status", "tower", "exposure", "balconySqm", "ceilingHeight",
+        "titleAz", "titleEn", "titleRu", "descriptionAz", "descriptionEn", "descriptionRu",
+        "imageUrl", "floorPlanUrl", "isDemo", "featured", "createdAt", "updatedAt"
+      ]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Multilingual editorial news article or project announcement.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["project", "architecture", "investment", "events", "announcements"] },
+        "titleAz": { "type": "string", "maxLength": 200 },
+        "titleEn": { "type": "string", "maxLength": 200 },
+        "titleRu": { "type": "string", "maxLength": 200 },
+        "summaryAz": { "type": "string", "maxLength": 500 },
+        "summaryEn": { "type": "string", "maxLength": 500 },
+        "summaryRu": { "type": "string", "maxLength": 500 },
+        "bodyAz": { "type": "string", "maxLength": 6000 },
+        "bodyEn": { "type": "string", "maxLength": 6000 },
+        "bodyRu": { "type": "string", "maxLength": 6000 },
+        "coverImage": { "type": "string", "maxLength": 1000 },
+        "publishedLabel": { "type": "string", "maxLength": 40 },
+        "author": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "category", "titleAz", "titleEn", "titleRu",
+        "summaryAz", "summaryEn", "summaryRu",
+        "bodyAz", "bodyEn", "bodyRu",
+        "coverImage", "publishedLabel", "author", "createdAt", "updatedAt"
+      ]
+    },
+    "ProgressMilestone": {
+      "title": "ProgressMilestone",
+      "description": "Construction milestone and completion stage update.",
+      "type": "object",
+      "properties": {
+        "stageCode": { "type": "string", "maxLength": 32 },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "completionPercent": { "type": "number" },
+        "status": { "type": "string", "enum": ["completed", "in_progress", "upcoming"] },
+        "titleAz": { "type": "string", "maxLength": 160 },
+        "titleEn": { "type": "string", "maxLength": 160 },
+        "titleRu": { "type": "string", "maxLength": 160 },
+        "descriptionAz": { "type": "string", "maxLength": 1200 },
+        "descriptionEn": { "type": "string", "maxLength": 1200 },
+        "descriptionRu": { "type": "string", "maxLength": 1200 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "stageCode", "dateLabel", "completionPercent", "status",
+        "titleAz", "titleEn", "titleRu",
+        "descriptionAz", "descriptionEn", "descriptionRu",
+        "imageUrl", "sortOrder", "createdAt", "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Categorized architectural photograph or render.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["exterior", "details", "territory", "landscape", "interior", "aerial"] },
+        "titleAz": { "type": "string", "maxLength": 160 },
+        "titleEn": { "type": "string", "maxLength": 160 },
+        "titleRu": { "type": "string", "maxLength": 160 },
+        "captionAz": { "type": "string", "maxLength": 400 },
+        "captionEn": { "type": "string", "maxLength": 400 },
+        "captionRu": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "aspect": { "type": "string", "enum": ["wide", "portrait", "square"] },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "category", "titleAz", "titleEn", "titleRu",
+        "captionAz", "captionEn", "captionRu",
+        "imageUrl", "aspect", "sortOrder", "createdAt", "updatedAt"
+      ]
+    },
+    "InvestmentProposal": {
+      "title": "InvestmentProposal",
+      "description": "Editable investment offer format for individual, multi-unit, strategic, and corporate investors.",
+      "type": "object",
+      "properties": {
+        "tierKey": { "type": "string", "enum": ["individual", "multi_unit", "partnership", "corporate"] },
+        "titleAz": { "type": "string", "maxLength": 160 },
+        "titleEn": { "type": "string", "maxLength": 160 },
+        "titleRu": { "type": "string", "maxLength": 160 },
+        "subtitleAz": { "type": "string", "maxLength": 240 },
+        "subtitleEn": { "type": "string", "maxLength": 240 },
+        "subtitleRu": { "type": "string", "maxLength": 240 },
+        "summaryAz": { "type": "string", "maxLength": 1200 },
+        "summaryEn": { "type": "string", "maxLength": 1200 },
+        "summaryRu": { "type": "string", "maxLength": 1200 },
+        "highlightsAz": { "type": "array" },
+        "highlightsEn": { "type": "array" },
+        "highlightsRu": { "type": "array" },
+        "minUnitsNote": { "type": "string", "maxLength": 100 },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tierKey", "titleAz", "titleEn", "titleRu",
+        "subtitleAz", "subtitleEn", "subtitleRu",
+        "summaryAz", "summaryEn", "summaryRu",
+        "highlightsAz", "highlightsEn", "highlightsRu",
+        "minUnitsNote", "sortOrder", "createdAt", "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Private customer or investor inquiry containing PII; strictly restricted to admins for read/list/update/delete.",
+      "type": "object",
+      "properties": {
+        "inquiryType": { "type": "string", "enum": ["general", "apartment", "price_quote", "investment", "callback", "viewing"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "apartmentCode": { "type": "string", "maxLength": 40 },
+        "apartmentTitle": { "type": "string", "maxLength": 160 },
+        "investmentBudget": { "type": "string", "maxLength": 80 },
+        "investmentTier": { "type": "string", "maxLength": 80 },
+        "preferredDate": { "type": "string", "maxLength": 40 },
+        "language": { "type": "string", "enum": ["az", "en", "ru"] },
+        "status": { "type": "string", "enum": ["new", "contacted", "closed"] },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "inquiryType", "fullName", "phone", "email", "subject", "message",
+        "apartmentCode", "apartmentTitle", "investmentBudget", "investmentTier",
+        "preferredDate", "language", "status", "adminNotes", "createdAt", "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Global editable contact details, map coordinates, and hero multilingual overrides.",
+      "type": "object",
+      "properties": {
+        "phoneDisplay": { "type": "string", "maxLength": 60 },
+        "emailDisplay": { "type": "string", "maxLength": 120 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "officeAddressAz": { "type": "string", "maxLength": 240 },
+        "officeAddressEn": { "type": "string", "maxLength": 240 },
+        "officeAddressRu": { "type": "string", "maxLength": 240 },
+        "workingHoursAz": { "type": "string", "maxLength": 120 },
+        "workingHoursEn": { "type": "string", "maxLength": 120 },
+        "workingHoursRu": { "type": "string", "maxLength": 120 },
+        "mapLat": { "type": "number" },
+        "mapLng": { "type": "number" },
+        "heroTitleAz": { "type": "string", "maxLength": 160 },
+        "heroTitleEn": { "type": "string", "maxLength": 160 },
+        "heroTitleRu": { "type": "string", "maxLength": 160 },
+        "heroSubtitleAz": { "type": "string", "maxLength": 400 },
+        "heroSubtitleEn": { "type": "string", "maxLength": 400 },
+        "heroSubtitleRu": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "phoneDisplay", "emailDisplay", "whatsappNumber",
+        "officeAddressAz", "officeAddressEn", "officeAddressRu",
+        "workingHoursAz", "workingHoursEn", "workingHoursRu",
+        "mapLat", "mapLng", "heroTitleAz", "heroTitleEn", "heroTitleRu",
+        "heroSubtitleAz", "heroSubtitleEn", "heroSubtitleRu", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized CMS administrator allowlist."
+    },
+    "/apartments/{apartmentId}": {
+      "schema": { "$ref": "#/entities/Apartment" },
+      "description": "Publicly readable apartment catalog; admin-only write."
+    },
+    "/news/{articleId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "Publicly readable news and press releases; admin-only write."
+    },
+    "/progress/{milestoneId}": {
+      "schema": { "$ref": "#/entities/ProgressMilestone" },
+      "description": "Publicly readable construction milestones; admin-only write."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Publicly readable categorized architectural gallery; admin-only write."
+    },
+    "/investments/{proposalId}": {
+      "schema": { "$ref": "#/entities/InvestmentProposal" },
+      "description": "Publicly readable investment proposal tiers; admin-only write."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "PII-isolated lead inquiries. Public write-only create; admin-only read/list/update/delete."
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable global site configuration and multilingual overrides; admin-only write."
+    }
+  }
+}

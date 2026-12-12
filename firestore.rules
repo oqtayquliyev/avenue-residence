@@ -1,0 +1,466 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default-Deny Catch-All Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 200));
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'oqtayquliyev4@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedBy', 'createdAt'])
+        && isStr(data.email, 3, 160)
+        && data.role in ['admin', 'superadmin']
+        && isStr(data.addedBy, 1, 128)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidApartment(data) {
+      return data.keys().hasAll([
+          'code', 'category', 'rooms', 'areaSqm', 'floor', 'totalFloors', 'priceAzn',
+          'status', 'tower', 'exposure', 'balconySqm', 'ceilingHeight',
+          'titleAz', 'titleEn', 'titleRu', 'descriptionAz', 'descriptionEn', 'descriptionRu',
+          'imageUrl', 'floorPlanUrl', 'isDemo', 'featured', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'category', 'rooms', 'areaSqm', 'floor', 'totalFloors', 'priceAzn',
+          'status', 'tower', 'exposure', 'balconySqm', 'ceilingHeight',
+          'titleAz', 'titleEn', 'titleRu', 'descriptionAz', 'descriptionEn', 'descriptionRu',
+          'imageUrl', 'floorPlanUrl', 'isDemo', 'featured', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.code, 1, 32)
+        && data.category in ['studio', 'residence', 'duplex', 'penthouse']
+        && data.rooms is int && data.rooms >= 1 && data.rooms <= 10
+        && data.areaSqm is number && data.areaSqm >= 20 && data.areaSqm <= 2000
+        && data.floor is int && data.floor >= 1 && data.floor <= 50
+        && data.totalFloors is int && data.totalFloors >= 1 && data.totalFloors <= 50
+        && data.priceAzn is number && data.priceAzn >= 0 && data.priceAzn <= 50000000
+        && data.status in ['available', 'reserved', 'sold']
+        && isStr(data.tower, 1, 40)
+        && isStr(data.exposure, 1, 40)
+        && data.balconySqm is number && data.balconySqm >= 0 && data.balconySqm <= 500
+        && data.ceilingHeight is number && data.ceilingHeight >= 2 && data.ceilingHeight <= 8
+        && isStr(data.titleAz, 1, 160)
+        && isStr(data.titleEn, 1, 160)
+        && isStr(data.titleRu, 1, 160)
+        && isStr(data.descriptionAz, 0, 1200)
+        && isStr(data.descriptionEn, 0, 1200)
+        && isStr(data.descriptionRu, 0, 1200)
+        && isStr(data.imageUrl, 0, 1000)
+        && isStr(data.floorPlanUrl, 0, 1000)
+        && data.isDemo is bool
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNews(data) {
+      return data.keys().hasAll([
+          'category', 'titleAz', 'titleEn', 'titleRu',
+          'summaryAz', 'summaryEn', 'summaryRu',
+          'bodyAz', 'bodyEn', 'bodyRu',
+          'coverImage', 'publishedLabel', 'author', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'category', 'titleAz', 'titleEn', 'titleRu',
+          'summaryAz', 'summaryEn', 'summaryRu',
+          'bodyAz', 'bodyEn', 'bodyRu',
+          'coverImage', 'publishedLabel', 'author', 'createdAt', 'updatedAt'
+        ])
+        && data.category in ['project', 'architecture', 'investment', 'events', 'announcements']
+        && isStr(data.titleAz, 1, 200)
+        && isStr(data.titleEn, 1, 200)
+        && isStr(data.titleRu, 1, 200)
+        && isStr(data.summaryAz, 0, 500)
+        && isStr(data.summaryEn, 0, 500)
+        && isStr(data.summaryRu, 0, 500)
+        && isStr(data.bodyAz, 1, 6000)
+        && isStr(data.bodyEn, 1, 6000)
+        && isStr(data.bodyRu, 1, 6000)
+        && isStr(data.coverImage, 0, 1000)
+        && isStr(data.publishedLabel, 1, 40)
+        && isStr(data.author, 1, 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProgress(data) {
+      return data.keys().hasAll([
+          'stageCode', 'dateLabel', 'completionPercent', 'status',
+          'titleAz', 'titleEn', 'titleRu',
+          'descriptionAz', 'descriptionEn', 'descriptionRu',
+          'imageUrl', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'stageCode', 'dateLabel', 'completionPercent', 'status',
+          'titleAz', 'titleEn', 'titleRu',
+          'descriptionAz', 'descriptionEn', 'descriptionRu',
+          'imageUrl', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.stageCode, 1, 32)
+        && isStr(data.dateLabel, 1, 40)
+        && data.completionPercent is number && data.completionPercent >= 0 && data.completionPercent <= 100
+        && data.status in ['completed', 'in_progress', 'upcoming']
+        && isStr(data.titleAz, 1, 160)
+        && isStr(data.titleEn, 1, 160)
+        && isStr(data.titleRu, 1, 160)
+        && isStr(data.descriptionAz, 0, 1200)
+        && isStr(data.descriptionEn, 0, 1200)
+        && isStr(data.descriptionRu, 0, 1200)
+        && isStr(data.imageUrl, 0, 1000)
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+          'category', 'titleAz', 'titleEn', 'titleRu',
+          'captionAz', 'captionEn', 'captionRu',
+          'imageUrl', 'aspect', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'category', 'titleAz', 'titleEn', 'titleRu',
+          'captionAz', 'captionEn', 'captionRu',
+          'imageUrl', 'aspect', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.category in ['exterior', 'details', 'territory', 'landscape', 'interior', 'aerial']
+        && isStr(data.titleAz, 1, 160)
+        && isStr(data.titleEn, 1, 160)
+        && isStr(data.titleRu, 1, 160)
+        && isStr(data.captionAz, 0, 400)
+        && isStr(data.captionEn, 0, 400)
+        && isStr(data.captionRu, 0, 400)
+        && isStr(data.imageUrl, 1, 1000)
+        && data.aspect in ['wide', 'portrait', 'square']
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvestmentProposal(data) {
+      return data.keys().hasAll([
+          'tierKey', 'titleAz', 'titleEn', 'titleRu',
+          'subtitleAz', 'subtitleEn', 'subtitleRu',
+          'summaryAz', 'summaryEn', 'summaryRu',
+          'highlightsAz', 'highlightsEn', 'highlightsRu',
+          'minUnitsNote', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'tierKey', 'titleAz', 'titleEn', 'titleRu',
+          'subtitleAz', 'subtitleEn', 'subtitleRu',
+          'summaryAz', 'summaryEn', 'summaryRu',
+          'highlightsAz', 'highlightsEn', 'highlightsRu',
+          'minUnitsNote', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.tierKey in ['individual', 'multi_unit', 'partnership', 'corporate']
+        && isStr(data.titleAz, 1, 160)
+        && isStr(data.titleEn, 1, 160)
+        && isStr(data.titleRu, 1, 160)
+        && isStr(data.subtitleAz, 0, 240)
+        && isStr(data.subtitleEn, 0, 240)
+        && isStr(data.subtitleRu, 0, 240)
+        && isStr(data.summaryAz, 0, 1200)
+        && isStr(data.summaryEn, 0, 1200)
+        && isStr(data.summaryRu, 0, 1200)
+        && isBoundedStringList(data.highlightsAz, 8)
+        && isBoundedStringList(data.highlightsEn, 8)
+        && isBoundedStringList(data.highlightsRu, 8)
+        && isStr(data.minUnitsNote, 0, 100)
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 99
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'inquiryType', 'fullName', 'phone', 'email', 'subject', 'message',
+          'apartmentCode', 'apartmentTitle', 'investmentBudget', 'investmentTier',
+          'preferredDate', 'language', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'inquiryType', 'fullName', 'phone', 'email', 'subject', 'message',
+          'apartmentCode', 'apartmentTitle', 'investmentBudget', 'investmentTier',
+          'preferredDate', 'language', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.inquiryType in ['general', 'apartment', 'price_quote', 'investment', 'callback', 'viewing']
+        && isStr(data.fullName, 2, 120)
+        && isStr(data.phone, 6, 40)
+        && isStr(data.email, 0, 160)
+        && isStr(data.subject, 0, 160)
+        && isStr(data.message, 0, 2000)
+        && isStr(data.apartmentCode, 0, 40)
+        && isStr(data.apartmentTitle, 0, 160)
+        && isStr(data.investmentBudget, 0, 80)
+        && isStr(data.investmentTier, 0, 80)
+        && isStr(data.preferredDate, 0, 40)
+        && data.language in ['az', 'en', 'ru']
+        && data.status in ['new', 'contacted', 'closed']
+        && isStr(data.adminNotes, 0, 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'phoneDisplay', 'emailDisplay', 'whatsappNumber',
+          'officeAddressAz', 'officeAddressEn', 'officeAddressRu',
+          'workingHoursAz', 'workingHoursEn', 'workingHoursRu',
+          'mapLat', 'mapLng', 'heroTitleAz', 'heroTitleEn', 'heroTitleRu',
+          'heroSubtitleAz', 'heroSubtitleEn', 'heroSubtitleRu', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'phoneDisplay', 'emailDisplay', 'whatsappNumber',
+          'officeAddressAz', 'officeAddressEn', 'officeAddressRu',
+          'workingHoursAz', 'workingHoursEn', 'workingHoursRu',
+          'mapLat', 'mapLng', 'heroTitleAz', 'heroTitleEn', 'heroTitleRu',
+          'heroSubtitleAz', 'heroSubtitleEn', 'heroSubtitleRu', 'updatedAt'
+        ])
+        && isStr(data.phoneDisplay, 0, 60)
+        && isStr(data.emailDisplay, 0, 120)
+        && isStr(data.whatsappNumber, 0, 30)
+        && isStr(data.officeAddressAz, 0, 240)
+        && isStr(data.officeAddressEn, 0, 240)
+        && isStr(data.officeAddressRu, 0, 240)
+        && isStr(data.workingHoursAz, 0, 120)
+        && isStr(data.workingHoursEn, 0, 120)
+        && isStr(data.workingHoursRu, 0, 120)
+        && data.mapLat is number && data.mapLat >= -90 && data.mapLat <= 90
+        && data.mapLng is number && data.mapLng >= -180 && data.mapLng <= 180
+        && isStr(data.heroTitleAz, 0, 160)
+        && isStr(data.heroTitleEn, 0, 160)
+        && isStr(data.heroTitleRu, 0, 160)
+        && isStr(data.heroSubtitleAz, 0, 400)
+        && isStr(data.heroSubtitleEn, 0, 400)
+        && isStr(data.heroSubtitleRu, 0, 400)
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules (Denial-of-Wallet order: Auth -> Static Validation -> Relational Check)
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().addedBy == existing().addedBy
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email'])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(adminId) && isAdmin();
+    }
+
+    match /apartments/{apartmentId} {
+      allow get: if isValidId(apartmentId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(apartmentId)
+        && isValidApartment(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(apartmentId)
+        && isValidApartment(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'code', 'category', 'rooms', 'areaSqm', 'floor', 'totalFloors', 'priceAzn',
+          'status', 'tower', 'exposure', 'balconySqm', 'ceilingHeight',
+          'titleAz', 'titleEn', 'titleRu', 'descriptionAz', 'descriptionEn', 'descriptionRu',
+          'imageUrl', 'floorPlanUrl', 'isDemo', 'featured', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(apartmentId) && isAdmin();
+    }
+
+    match /news/{articleId} {
+      allow get: if isValidId(articleId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(articleId)
+        && isValidNews(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(articleId)
+        && isValidNews(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'titleAz', 'titleEn', 'titleRu',
+          'summaryAz', 'summaryEn', 'summaryRu',
+          'bodyAz', 'bodyEn', 'bodyRu',
+          'coverImage', 'publishedLabel', 'author', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
+    }
+
+    match /progress/{milestoneId} {
+      allow get: if isValidId(milestoneId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(milestoneId)
+        && isValidProgress(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(milestoneId)
+        && isValidProgress(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'stageCode', 'dateLabel', 'completionPercent', 'status',
+          'titleAz', 'titleEn', 'titleRu',
+          'descriptionAz', 'descriptionEn', 'descriptionRu',
+          'imageUrl', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(milestoneId) && isAdmin();
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidGalleryItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidGalleryItem(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'titleAz', 'titleEn', 'titleRu',
+          'captionAz', 'captionEn', 'captionRu',
+          'imageUrl', 'aspect', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    match /investments/{proposalId} {
+      allow get: if isValidId(proposalId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(proposalId)
+        && isValidInvestmentProposal(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(proposalId)
+        && isValidInvestmentProposal(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'tierKey', 'titleAz', 'titleEn', 'titleRu',
+          'subtitleAz', 'subtitleEn', 'subtitleRu',
+          'summaryAz', 'summaryEn', 'summaryRu',
+          'highlightsAz', 'highlightsEn', 'highlightsRu',
+          'minUnitsNote', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(proposalId) && isAdmin();
+    }
+
+    // PII-Isolated Customer & Investor Inquiries
+    match /inquiries/{inquiryId} {
+      allow get: if isVerifiedUser() && isValidId(inquiryId) && isAdmin();
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(inquiryId) && isAdmin();
+    }
+
+    match /siteContent/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(docId)
+        && isValidSiteContent(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(docId)
+        && isValidSiteContent(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'phoneDisplay', 'emailDisplay', 'whatsappNumber',
+          'officeAddressAz', 'officeAddressEn', 'officeAddressRu',
+          'workingHoursAz', 'workingHoursEn', 'workingHoursRu',
+          'mapLat', 'mapLng', 'heroTitleAz', 'heroTitleEn', 'heroTitleRu',
+          'heroSubtitleAz', 'heroSubtitleEn', 'heroSubtitleRu', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(docId) && isAdmin();
+    }
+  }
+}
